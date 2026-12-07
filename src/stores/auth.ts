@@ -16,25 +16,26 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     async function logout() {
-        if (token.value) {
+        const currentToken = token.value
+
+        token.value = null
+        user.value = null
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        
+        if (currentToken) {
             try {
                 await fetch('http://localhost:8080/api/profile/logout', {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
-                        'Authorization': `Bearer ${token.value}`
+                        'Authorization': `Bearer ${currentToken}`
                     }
                 })
             } catch (e) {
                 console.error('Ошибка при выходе из аккаунта на сервере: ', e)
             }
         }
-
-        token.value = null
-        user.value = null
-
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
     }
 
     return {
