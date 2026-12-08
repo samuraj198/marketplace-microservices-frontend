@@ -1,3 +1,4 @@
+import CatalogView from "@/views/CatalogView.vue"
 import HomeView from "@/views/HomeView.vue"
 import ProfileView from "@/views/ProfileView.vue"
 import { createRouter, createWebHistory } from "vue-router"
@@ -14,6 +15,11 @@ const router = createRouter({
             path: '/profile',
             name: 'profile',
             component: ProfileView
+        },
+        {
+            path: '/catalog',
+            name: 'catalog',
+            component: CatalogView
         }
     ]
 })

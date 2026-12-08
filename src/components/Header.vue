@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 import { ref } from 'vue';
 import RegisterModal from './RegisterModal.vue';
 import AuthModal from './AuthModal.vue';
+import DefaultBlueButton from './Button.vue';
 
 const authStore = useAuthStore()
 const isRegisterOpen = ref(false)
@@ -27,15 +28,15 @@ const isAuthOpen = ref(false)
                     <RouterLink to="/profile">Профиль</RouterLink>
                 </li>
                 <li>
-                    <button class="logoutButton" @click.prevent="authStore.logout(); $router.push('/')">Выход</button>
+                    <DefaultBlueButton variant="danger" @click="authStore.logout(); $router.push('/')">Выход</DefaultBlueButton>
                 </li>
             </ul>
             <ul v-else class="buttons">
                 <li>
-                    <button class="regButton" @click.prevent="isRegisterOpen = true">Регистрация</button>
+                    <DefaultBlueButton @click="isRegisterOpen = true">Регистрация</DefaultBlueButton>
                 </li>
                 <li>
-                    <button class="authButton" @click.prevent="isAuthOpen = true">Вход</button>
+                    <DefaultBlueButton @click="isAuthOpen = true" variant="outline">Вход</DefaultBlueButton>
                 </li>
             </ul>
         </div>
@@ -102,50 +103,5 @@ const isAuthOpen = ref(false)
     color: #777777;
     font-weight: 600;
     box-sizing: border-box;
-}
-
-.regButton, .authButton, .logoutButton {
-    cursor: pointer;
-    border-radius: 8px;
-    padding: 9px 18px;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.2;
-}
-
-.regButton {
-    background-color: #091D9E;
-    color: white;
-    border: 2px solid #091D9E;
-    transition: background-color 0.3s ease-out;
-}
-
-.regButton:hover {
-    background-color: #061473;
-    border-color: #061473;
-}
-
-.authButton {
-    background-color: inherit;
-    color: #091D9E;
-    border: 2px solid #091D9E;
-    transition: all 0.3s ease-out;
-}
-
-.authButton:hover {
-    background-color: #091D9E;
-    color: white;
-}
-
-.logoutButton {
-    background-color: inherit;
-    color: #DC2626;
-    border: 2px solid #DC2626;
-    transition: all 0.3s ease-out;
-}
-
-.logoutButton:hover {
-    background-color: #DC2626;
-    color: white;
 }
 </style>

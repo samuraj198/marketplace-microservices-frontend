@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import Button from '@/components/Button.vue';
+import DefaultBlueButton from '@/components/Button.vue';
+import ProductCard from '@/components/ProductCard.vue';
 import { onMounted, ref } from 'vue';
 
 
 const categories = ref<any[]>([])
-const isLoading = ref(false)
-const errorMessage = ref('')
+const products = ref<any[]>([])
+const isLoadingCategories = ref(false)
+const isLoadingProducts = ref(false)
+const errorMessageForCategories = ref('')
+const errorMessageForProducts = ref('')
 
-async function getPopularCategories() {
-    isLoading.value = true
-    errorMessage.value = ''
+async function getPopularCategories(limit: number = 6, retries: number = 2) {
+    isLoadingCategories.value = true
+    errorMessageForCategories.value = ''
 
     try {
-        const response = await fetch('http://localhost:8080/api/catalog/categories/popular', {
+        const response = await fetch(`http://localhost:8080/api/catalog/categories/popular?limit=${limit}`, {
             method: 'GET',
             headers: {
                 'Accept': 'application/json'
@@ -25,15 +31,52 @@ async function getPopularCategories() {
         }
 
         categories.value = responseData.data || responseData
+        isLoadingCategories.value = false
     } catch (err: any) {
-        errorMessage.value = err.message || 'Ошибка при загрузке категорий'
-    } finally {
-        isLoading.value = false
+        if (retries > 0) {
+            await new Promise(resolve => setTimeout(resolve, 1500))
+            return getPopularCategories(limit, retries - 1)
+        }
+
+        errorMessageForCategories.value = err.message || 'Ошибка при загрузке категорий'
+        isLoadingCategories.value = false
+    }
+}
+
+async function getNewestProducts(limit: number = 6, retries: number = 2) {
+    isLoadingProducts.value = true
+    errorMessageForProducts.value = ''
+
+    try {
+        const response = await fetch(`http://localhost:8080/api/catalog/products/newest?limit=${limit}`, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+
+        const responseData = await response.json()
+
+        if (!response.ok) {
+            throw new Error(responseData.message || 'Не удалось получить новые товары')
+        }
+
+        products.value = responseData.data || responseData
+        isLoadingProducts.value = false
+    } catch (err: any) {
+        if (retries > 0) {
+            await new Promise(resolve => setTimeout(resolve, 1500))
+            return getNewestProducts(limit, retries - 1)
+        }
+
+        errorMessageForProducts.value = err.message || 'Ошибка при загрузке товаров'
+        isLoadingProducts.value = false
     }
 }
 
 onMounted(() => {
     getPopularCategories()
+    getNewestProducts()
 })
 </script>
 
@@ -42,8 +85,8 @@ onMounted(() => {
         <div class="slider">
             <p>Слайдер</p>
         </div>
-        <div v-if="isLoading" class="categories">
-            <div v-for="n in 6" class="category skeleton"></div>
+        <div v-if="isLoadingCategories" class="categories">
+            <div v-for="n in 6" :key="n" class="category skeleton"></div>
         </div>
         <div v-else class="categories">
             <div v-for="category in categories"
@@ -55,7 +98,20 @@ onMounted(() => {
                 }">
                 <p>{{ category.name }}</p>
             </div>
+            <div v-if="errorMessageForCategories" class="messageError">
+                <p class="error">Произошла непредвиденная ошибка. Попробуйте еще раз</p>
+                <DefaultBlueButton @click="getPopularCategories()">Повторить</DefaultBlueButton>
+            </div>
         </div>
+        <h2>Новые товары</h2>
+        <div v-if="isLoadingProducts" class="products">
+            <div v-for="n in 6" :key="n" class="product skeleton"></div>
+        </div>
+        <div v-else class="products">
+            <ProductCard :product="product" v-for="product in products" :key="product.id" />
+        </div>
+        
+        <Button @click.prevent="$router.push('/catalog')">Перейти в каталог</Button>
     </div>
 </template>
 
@@ -66,6 +122,7 @@ onMounted(() => {
     align-items: center;
     width: 80%;
     gap: 40px;
+    margin-bottom: 50px;
 }
 
 .slider {
@@ -150,5 +207,46 @@ onMounted(() => {
     100% {
         background-position: 0 250%;
     }
+}
+
+.messageError {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.error {
+    color: #d93025;
+    font-size: 18px;
+    text-align: center;
+    margin: 0;
+}
+
+.products {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+}
+
+.product {
+    flex: 1 1 200px;
+    min-width: 0;
+    box-sizing: border-box;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.product.skeleton {
+    height: 370px;
+    border: none;
 }
 </style>
