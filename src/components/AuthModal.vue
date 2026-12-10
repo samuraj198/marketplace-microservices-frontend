@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
 import { reactive, ref } from 'vue';
+import Button from './Button.vue';
 
 const emit = defineEmits(['close', 'switchToRegister'])
 
@@ -64,12 +65,12 @@ const handleSubmit = async () => {
                     <label for="password">Пароль</label>
                     <input id="password" v-model.trim="form.password" type="password" required>
                 </div>
-                <button type="submit" :disabled="isLoading">
+                <Button :disabled="isLoading" type="submit">
                     {{ isLoading ? 'Выполняется вход...' : 'Войти' }}
-                </button>
+                </Button>
                 <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
             </form>
-            <p>Еще нет аккаунта? <a href="#" @click.prevent="emit('switchToRegister')">Регистрация</a></p>
+            <p class="q">Еще нет аккаунта? <a href="#" @click.prevent="emit('switchToRegister')">Регистрация</a></p>
         </div>
     </div>
 </template>
@@ -177,5 +178,16 @@ const handleSubmit = async () => {
     font-size: 14px;
     text-align: center;
     margin: 0;
+}
+
+.q a {
+    color: #091D9E;
+    transition: all 0.3s ease-in-out;
+}
+
+.q a:hover {
+    color: #061473;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 </style>

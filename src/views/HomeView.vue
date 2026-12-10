@@ -89,15 +89,17 @@ onMounted(() => {
             <div v-for="n in 6" :key="n" class="category skeleton"></div>
         </div>
         <div v-else class="categories">
-            <div v-for="category in categories"
+            <RouterLink 
+            v-for="category in categories"
             :key="category.id"
+            :to="{ path: '/catalog', query: { category_id: category.id } }"
             class="category"
             :style="{
                 backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, 
                 rgba(0, 0, 0, 0.15) 100%), url(/images/${category.img || 'photo.jpg'})`
                 }">
                 <p>{{ category.name }}</p>
-            </div>
+            </RouterLink>
             <div v-if="errorMessageForCategories" class="messageError">
                 <p class="error">Произошла непредвиденная ошибка. Попробуйте еще раз</p>
                 <DefaultBlueButton @click="getPopularCategories()">Повторить</DefaultBlueButton>
@@ -110,6 +112,10 @@ onMounted(() => {
         <div v-else class="products">
             <ProductCard :product="product" v-for="product in products" :key="product.id" />
         </div>
+        <div v-if="errorMessageForProducts" class="messageError">
+                <p class="error">Произошла непредвиденная ошибка. Попробуйте еще раз</p>
+                <DefaultBlueButton @click="getNewestProducts()">Повторить</DefaultBlueButton>
+            </div>
         
         <Button @click.prevent="$router.push('/catalog')">Перейти в каталог</Button>
     </div>
@@ -164,6 +170,7 @@ onMounted(() => {
     justify-content: center;
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
 }
 
 .category:hover {
@@ -226,8 +233,8 @@ onMounted(() => {
 }
 
 .products {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
     width: 100%;
 }

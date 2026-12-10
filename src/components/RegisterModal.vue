@@ -74,12 +74,12 @@ const handleSubmit = async () => {
                     <input id="password_confirmation" v-model.trim="form.password_confirmation" type="password"
                         required>
                 </div>
-                <button type="submit" :disabled="isLoading">
+                <Button :disabled="isLoading" type="submit">
                     {{ isLoading ? 'Регистрация...' : 'Зарегистрироваться' }}
-                </button>
+                </Button>
                 <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
             </form>
-            <p>Уже есть аккаунт? <a href="#" @click.prevent="emit('switchToAuth')">Вход</a></p>
+            <p class="q">Уже есть аккаунт? <a href="#" @click.prevent="emit('switchToAuth')">Вход</a></p>
         </div>
     </div>
 </template>
@@ -187,5 +187,15 @@ const handleSubmit = async () => {
     font-size: 14px;
     text-align: center;
     margin: 0;
+}
+
+.q a {
+    color: #091D9E;
+}
+
+.q a:hover {
+    color: #061473;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 </style>

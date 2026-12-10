@@ -29,8 +29,7 @@ defineProps<{
 
 <style scoped>
 .productCard {
-    flex: 1 1 200px;
-    min-width: 0;
+    width: 100%;
     box-sizing: border-box;
     border-radius: 16px;
     border: 1px solid #e5e7eb;
